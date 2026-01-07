@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sorting Algorithms Visualizer</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #1e293b, #020617);
+            color: #e5e7eb;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 25px;
+            color: #60a5fa;
+            letter-spacing: 1px;
+        }
+
+        .controls {
+            margin-top: 35px;
+        }
+
+        input {
+            width: 330px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+        }
+
+        select {
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            margin-left: 10px;
+            background: #334155;
+            color: white;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 12px 22px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            margin-left: 10px;
+            background: #38bdf8;
+            color: #020617;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        .array-container {
+            margin-top: 45px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .box {
+            width: 62px;
+            height: 62px;
+            background: linear-gradient(145deg, #c7d2fe, #93c5fd);
+            color: #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 14px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+        }
+
+        .bubble { background: linear-gradient(145deg, #fde68a, #facc15); }
+        .selection { background: linear-gradient(145deg, #fdba74, #fb923c); }
+        .insertion { background: linear-gradient(145deg, #d8b4fe, #a78bfa); }
+        .merge { background: linear-gradient(145deg, #67e8f9, #22d3ee); }
+        .quick { background: linear-gradient(145deg, #fca5a5, #f87171); }
+
+        .sorted {
+            border: 3px solid #22c55e;
+        }
+
+        .result {
+            margin-top: 30px;
+            font-size: 20px;
+            color: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Sorting Algorithms Visualizer</h1>
+
+<div class="controls">
+    <input type="text" id="numbers" placeholder="Enter numbers (1, 2, 87, 98, 91, 56)">
+
+    <select id="algorithm">
+        <option value="" disabled selected>Select Sort</option>
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+        <option value="merge">Merge Sort</option>
+        <option value="quick">Quick Sort</option>
+    </select>
+
+    <button onclick="startSort()">Sort</button>
+</div>
+
+<div class="array-container" id="arrayContainer"></div>
+<div class="result" id="result"></div>
+
+<script>
+    function getInputArray() {
+        return document.getElementById("numbers").value
+            .split(",")
+            .map(n => parseInt(n.trim()))
+            .filter(n => !isNaN(n));
+    }
+
+    function showArray(arr, algo) {
+        const container = document.getElementById("arrayContainer");
+        container.innerHTML = "";
+        arr.forEach(num => {
+            let box = document.createElement("div");
+            box.className = "box " + algo + " sorted";
+            box.innerText = num;
+            container.appendChild(box);
+        });
+    }
+
+    function bubbleSort(a) {
+        let arr = [...a];
+        for (let i = 0; i < arr.length; i++)
+            for (let j = 0; j < arr.length - i - 1; j++)
+                if (arr[j] > arr[j + 1])
+                    [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        return arr;
+    }
+
+    function selectionSort(a) {
+        let arr = [...a];
+        for (let i = 0; i < arr.length; i++) {
+            let min = i;
+            for (let j = i + 1; j < arr.length; j++)
+                if (arr[j] < arr[min]) min = j;
+            [arr[i], arr[min]] = [arr[min], arr[i]];
+        }
+        return arr;
+    }
+
+    function insertionSort(a) {
+        let arr = [...a];
+        for (let i = 1; i < arr.length; i++) {
+            let key = arr[i], j = i - 1;
+            while (j >= 0 && arr[j] > key) {
+                arr[j + 1] = arr[j];
+                j--;
+            }
+            arr[j + 1] = key;
+        }
+        return arr;
+    }
+
+    function mergeSort(arr) {
+        if (arr.length <= 1) return arr;
+        let mid = Math.floor(arr.length / 2);
+        let left = mergeSort(arr.slice(0, mid));
+        let right = mergeSort(arr.slice(mid));
+        return merge(left, right);
+    }
+
+    function merge(l, r) {
+        let res = [];
+        while (l.length && r.length)
+            res.push(l[0] <= r[0] ? l.shift() : r.shift());
+        return res.concat(l, r);
+    }
+
+    function quickSort(arr) {
+        if (arr.length <= 1) return arr;
+        let pivot = arr[arr.length - 1];
+        let left = [], right = [];
+        for (let i = 0; i < arr.length - 1; i++)
+            arr[i] < pivot ? left.push(arr[i]) : right.push(arr[i]);
+        return [...quickSort(left), pivot, ...quickSort(right)];
+    }
+
+    function startSort() {
+        let arr = getInputArray();
+        let algo = document.getElementById("algorithm").value;
+
+        if (!algo || arr.length === 0) {
+            alert("Enter numbers and select sorting algorithm");
+            return;
+        }
+
+        let sorted;
+        if (algo === "bubble") sorted = bubbleSort(arr);
+        if (algo === "selection") sorted = selectionSort(arr);
+        if (algo === "insertion") sorted = insertionSort(arr);
+        if (algo === "merge") sorted = mergeSort(arr);
+        if (algo === "quick") sorted = quickSort(arr);
+
+        showArray(sorted, algo);
+        document.getElementById("result").innerText =
+            "Sorted Array: " + sorted.join(", ");
+    }
+</script>
+
+</body>
+</html>
